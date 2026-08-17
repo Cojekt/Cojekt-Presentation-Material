@@ -50,7 +50,7 @@
             transform: translateX(50px);
             display: flex;
             flex-direction: column;
-            padding: 60px;
+            padding: 40px 60px 80px 60px;
             box-sizing: border-box;
             pointer-events: none;
         }
@@ -79,8 +79,8 @@
         .grid-layout {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-            margin-top: 40px;
+            gap: 25px;
+            margin-top: 20px;
         }
 
         .card {
@@ -112,52 +112,69 @@
         .icon-row {
             display: flex;
             justify-content: center;
-            gap: 40px;
-            margin: 40px 0;
-            font-size: 4rem;
-            color: var(--border-color);
-        }
-        
-        .icon-row i {
-            transition: color 0.3s;
+            gap: 30px;
+            margin: 30px 0;
         }
 
-        .icon-row i:hover {
+        .icon-row i {
+            font-size: 4rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .icon-row .fa-github { color: #e6edf3; }
+        .icon-row .fa-docker { color: #2496ed; }
+        .icon-row .fa-code { color: #58a6ff; }
+        .icon-row .fa-git-alt { color: #f34f29; }
+        .icon-row .fa-node-js { color: #68a063; }
+        
+
+        /* Navigation Controls */
+        .nav-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 100;
+            background: var(--card-bg);
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .arrow-btn {
+            background: transparent;
+            color: var(--text-color);
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s;
+            padding: 5px;
+        }
+
+        .arrow-btn:hover {
             color: var(--accent-color);
         }
 
-        /* Controls */
-        .controls {
-            position: absolute;
-            bottom: 20px;
-            right: 20px;
-            display: flex;
-            gap: 10px;
-            z-index: 100;
-        }
-
-        button {
-            background: var(--card-bg);
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-            padding: 10px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: background 0.2s;
-        }
-
-        button:hover {
-            background: var(--border-color);
-        }
-        
-        .progress-bar {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            height: 4px;
-            background: var(--accent-color);
-            transition: width 0.3s ease;
+        .slide-counter {
+            font-size: 1.1rem;
+            color: #8b949e;
+            font-weight: bold;
+            min-width: 50px;
+            text-align: center;
         }
         
         .step-list {
@@ -191,10 +208,15 @@
 
     <div class="presentation-container" id="presentation">
         
+        <!-- Title Slide -->
+        <div class="slide active" style="justify-content: center; align-items: center; text-align: center;">
+            <h1 style="font-size: 5rem; border: none; padding: 0; margin-bottom: 20px;">Cojekt</h1>
+            <h2 style="font-size: 2.5rem; margin-top: 0;">Integrated Development Platform</h2>
+        </div>
+
         <!-- Slide 1 -->
-        <div class="slide active">
-            <h1>Cojekt Integrated Development Platform</h1>
-            <h2>The current situation</h2>
+        <div class="slide">
+            <h1>The current situation</h1>
             
             <div class="icon-row">
                 <i class="fab fa-github"></i>
@@ -313,18 +335,18 @@
             </div>
         </div>
 
-        <div class="progress-bar" id="progress"></div>
-
-        <div class="controls">
-            <button onclick="prevSlide()">Prev</button>
-            <button onclick="nextSlide()">Next</button>
+        <div class="nav-controls">
+            <button class="arrow-btn" onclick="prevSlide()"><i class="fas fa-chevron-left"></i></button>
+            <div class="slide-counter" id="slideCounter"></div>
+            <button class="arrow-btn" onclick="nextSlide()"><i class="fas fa-chevron-right"></i></button>
         </div>
+
     </div>
 
     <script>
         let currentSlide = 0;
         const slides = document.querySelectorAll('.slide');
-        const progressBar = document.getElementById('progress');
+        const slideCounter = document.getElementById('slideCounter');
 
         function updateSlides() {
             slides.forEach((slide, index) => {
@@ -334,9 +356,7 @@
                     slide.classList.remove('active');
                 }
             });
-            // Update progress bar
-            const progress = ((currentSlide + 1) / slides.length) * 100;
-            progressBar.style.width = progress + '%';
+            slideCounter.textContent = `${currentSlide + 1} / ${slides.length}`;
         }
 
         function nextSlide() {
@@ -364,9 +384,9 @@
         
         // Click navigation (clicking right half of screen goes forward, left half goes back)
         document.getElementById('presentation').addEventListener('click', (e) => {
-            // Ignore if clicking buttons
-            if(e.target.tagName === 'BUTTON') return;
-            
+            // Ignore if clicking nav controls
+            if (e.target.closest('.nav-controls')) return;
+
             const rect = e.currentTarget.getBoundingClientRect();
             const clickX = e.clientX - rect.left;
             if (clickX > rect.width / 2) {
@@ -376,7 +396,7 @@
             }
         });
 
-        // Initialize progress bar
+        // Initialize slides
         updateSlides();
     </script>
 </body>
